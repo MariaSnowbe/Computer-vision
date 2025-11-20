@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Vision AI Analyzer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #e8f9ff;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #00adee;
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .camera-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .camera-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+            background: #eee;
+            min-height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        #video, #imagePreview {
+            max-width: 100%;
+            max-height: 600px;
+            display: block;
+            background: transparent;
+            border-radius: 8px;
+        }
+        
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            border-radius: 8px;
+        }
+        
+        .detection-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .object-filter {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .object-filter h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .object-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        #liveDescription {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #00adee;
+        }
+        
+        .bottom-sections {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .history-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .visualization-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            flex: 2;
+            min-width: 400px;
+        }
+        
+        button {
+            background-color: #00adee;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            color: #ffffff;
+        }
+        
+        .object-btn {
+            background-color: #2ecc71;
+        }
+        
+        .all-objects-btn {
+            background-color: #e74c3c;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+        }
+        
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .sample-container {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        
+        .sample-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .sample-item:hover {
+            background-color: #eef7ff;
+        }
+        
+        .sample-item h4 {
+            margin-top: 0;
+            color: #00adee;
+        }
+        
+        .sample-description {
+            display: none;
+            padding: 10px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .sample-description img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: #fafafa;
+        }
+        
+        .history-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            background-color: white;
+            margin-bottom: 5px;
+            border-radius: 3px;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-time {
+            color: #7f8c8d;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        
+        .history-object {
+            font-weight: bold;
+        }
+        
+        #noMedia {
+            color: #7f8c8d;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .annotation {
+            position: absolute;
+            background-color: rgba(0, 173, 238, 0.7);
+            color: white;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .annotation:hover::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 5px;
+            border-radius: 4px;
+            white-space: nowrap;
+            z-index: 100;
+        }
+        
+        #currentAnalysis {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        #status {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .upload-btn-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .upload-btn-container input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .bottom-sections {
+                flex-direction: column;
+            }
+            
+            .camera-controls,
+            .detection-controls,
+            .object-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .video-container {
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Computer Vision AI Analyzer</h1>
+            <p>Upload images or use live camera to analyze visual content with AI</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Camera Section -->
+            <div class="camera-section">
+                <h2>Camera & Detection Controls</h2>
+                
+                <div class="camera-controls">
+                    <button id="cameraBtn">Start Camera</button>
+                    <button id="stopCameraBtn" disabled>Stop Camera</button>
+                    <div class="upload-btn-container">
+                        <button>Upload Image</button>
+                        <input type="file" id="fileInput" accept="image/*">
+                    </div>
+                </div>
+                
+                <div class="video-container" id="videoContainer">
+                    <video id="video" autoplay playsinline muted style="display: none;"></video>
+                    <img id="imagePreview" style="display: none;">
+                    <canvas id="canvas"></canvas>
+                    <div id="noMedia">No media selected. Use camera or upload an image.</div>
+                </div>
+                
+                <div class="detection-controls">
+                    <button id="startBtn" disabled>Start Detection</button>
+                    <button id="stopBtn" disabled>Stop Detection</button>
+                    <button id="detectBtn" style="display: none;">Analyze Image</button>
+                </div>
+                
+                <div class="object-filter">
+                    <h3>Detect Specific Objects</h3>
+                    <div class="object-buttons">
+                        <button class="object-btn" id="personBtn">Person</button>
+                        <button class="object-btn" id="laptopBtn">Laptop</button>
+                        <button class="object-btn" id="chairBtn">Chair</button>
+                        <button class="object-btn" id="bottleBtn">Bottle</button>
+                        <button class="all-objects-btn" id="allObjectsBtn">All Objects</button>
+                    </div>
+                </div>
+                
+                <div id="status">Loading AI model...</div>
+                
+                <div id="liveDescription" style="display: none;">
+                    <h3>Live Detection Description</h3>
+                    <div id="liveDescriptionContent"></div>
+                </div>
+                
+                <div id="currentAnalysis" style="display: none;">
+                    <h3>Current Image Analysis</h3>
+                    <div id="analysisResults"></div>
+                </div>
+            </div>
+            
+            <!-- Bottom Sections -->
+            <div class="bottom-sections">
+                <!-- Detection History Section -->
+                <div class="history-section">
+                    <h2>Detection History</h2>
+                    <div class="history-list" id="historyList">
+                        <div>No detection history yet</div>
+                    </div>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <button id="clearHistoryBtn">Clear History</button>
+                    </div>
+                </div>
+                
+                <!-- Visual Notation Section -->
+                <div class="visualization-section">
+                    <h2>Visual Notation</h2>
+                    <div class="sample-container">
+                        <h3>Sample Descriptions</h3>
+                        
+                        <div class="sample-item" onclick="toggleDescription('sample1')">
+                            <h4>Living Room</h4>
+                            <div class="sample-description" id="sample1">
+                                <img src="assets/living.jpeg" alt="Living Room" style="width: 100%; max-width: 100%; height: auto;">
+                                <p>A cozy and well-lit living room, furnished in a modern yet homey style. The room features a light-colored sofa against the far wall, adorned with pillows in shades of blue and geometric patterns. A coffee table sits in the center of the space, holding several books, contributing to a relaxed and intellectual atmosphere.</p>
+                                <p>To the left of the sofa is a classic fireplace decorated with vases, lamps, and framed paintings resting on the mantel. The paintings and artwork also hang neatly on the walls, adding character and aesthetic charm to the room.</p>
+                                <p>A television is positioned on the right side, mounted on a sleek stand, offering a modern contrast to the otherwise traditional elements. The wooden flooring and area rug create warmth and cohesion in the decor. Natural light filters through the sheer white curtain covering the tall window, enhancing the inviting ambiance of the space.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="sample-item" onclick="toggleDescription('sample2')">
+                            <h4>Busy City</h4>
+                            <div class="sample-description" id="sample2">
+                                <img src="assets/traffic.jpeg" alt="Busy City Traffic" style="width: 100%; max-width: 100%; height: auto;">
+                                <p>A busy urban intersection scene during daytime, showing various vehicles and a cyclist waiting at a crosswalk. The environment is bustling with traffic activity. Multiple cars, a truck, and a bicycle are identified and labeled using object detection boxes. A person is riding a bicycle in the foreground, carrying a basket filled with flowers. The cyclist appears stationary, possibly waiting for the light to change. Surrounding the cyclist are several vehicles, including sedans and SUVs, all aligned at a red traffic light.</p>
+                                <p>A traffic light is visible in the background, along with tall buildings, street signage, and construction scaffolding. The labels "car," "truck," "bicycle," "person," and "traffic light" are highlighted in distinct colors, showing a snapshot of real-time urban navigation.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="sample-item" onclick="toggleDescription('sample3')">
+                            <h4>Outdoor Park Scene</h4>
+                            <div class="sample-description" id="sample3">
+                                <img src="assets/person.jpeg" alt="Park Scene" style="width: 100%; max-width: 100%; height: auto;">
+                                <p>A sunny day in a city park with green grass, trees, and walking paths. People are scattered throughout - some sitting on benches, others walking dogs or jogging. A playground is visible in the background with children playing.</p>
+                                <p>The scene captures urban relaxation with a mix of natural and man-made elements. The composition shows depth with foreground, middle ground (people activities), and background (city skyline). Colors are vibrant with the green grass contrasting against blue sky and concrete paths.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="sample-item" onclick="toggleDescription('sample4')">
+                            <h4>Coffee Shop Interior</h4>
+                            <div class="sample-description" id="sample4">
+                                <img src="assets/coffee.jpeg" alt="Coffee Shop" style="width: 100%; max-width: 100%; height: auto;">
+                                <p>A cozy coffee shop with wooden tables, comfortable chairs, and customers engaged in various activities. The counter displays coffee machines, pastries, and a barista preparing drinks. Large windows provide ample natural light.</p>
+                                <p>The atmosphere is warm and inviting with soft lighting in the evening. Customers include students working on laptops, friends chatting, and individuals reading. The color palette features warm browns, cream, and subtle green accents from plants. The image evokes a sense of community and relaxation.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+    
+    <script>
+        // DOM elements
+        const video = document.getElementById('video');
+        const imagePreview = document.getElementById('imagePreview');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const detectBtn = document.getElementById('detectBtn');
+        const cameraBtn = document.getElementById('cameraBtn');
+        const stopCameraBtn = document.getElementById('stopCameraBtn');
+        const fileInput = document.getElementById('fileInput');
+        const statusDiv = document.getElementById('status');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const noMediaDiv = document.getElementById('noMedia');
+        const currentAnalysisDiv = document.getElementById('currentAnalysis');
+        const analysisResultsDiv = document.getElementById('analysisResults');
+        const personBtn = document.getElementById('personBtn');
+        const laptopBtn = document.getElementById('laptopBtn');
+        const chairBtn = document.getElementById('chairBtn');
+        const bottleBtn = document.getElementById('bottleBtn');
+        const allObjectsBtn = document.getElementById('allObjectsBtn');
+        const liveDescription = document.getElementById('liveDescription');
+        const liveDescriptionContent = document.getElementById('liveDescriptionContent');
+        const videoContainer = document.getElementById('videoContainer');
+        
+        // App state
+        let model;
+        let detectionInterval;
+        let detectionHistory = [];
+        let currentMode = 'none';
+        let currentPredictions = [];
+        let selectedObjects = [];
+        let objectColors = {
+            'person': '#3498db',
+            'laptop': '#e74c3c',
+            'chair': '#2ecc71',
+            'bottle': '#f39c12',
+            'car': '#9b59b6',
+            'bicycle': '#e67e22',
+            'truck': '#34495e',
+            'traffic light': '#f1c40f',
+            'default': '#00adee'
+        };
+        
+        // Initialize the app
+        async function init() {
+            try {
+                statusDiv.textContent = 'Loading TensorFlow model...';
+                model = await cocoSsd.load();
+                statusDiv.textContent = 'Model loaded. Use camera or upload image.';
+                cameraBtn.disabled = false;
+                
+                // Enable object buttons
+                personBtn.disabled = false;
+                laptopBtn.disabled = false;
+                chairBtn.disabled = false;
+                bottleBtn.disabled = false;
+                allObjectsBtn.disabled = false;
+            } catch (error) {
+                statusDiv.textContent = 'Error loading model: ' + error.message;
+            }
+        }
+        
+        // Start camera
+        async function startCamera() {
+            try {
+                stopCamera();
+                
+                imagePreview.style.display = 'none';
+                video.style.display = 'block';
+                noMediaDiv.style.display = 'none';
+                currentAnalysisDiv.style.display = 'none';
+                liveDescription.style.display = 'block';
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'environment'
+                    } 
+                });
+                video.srcObject = stream;
+                currentMode = 'camera';
+                stopCameraBtn.disabled = false;
+                
+                video.onloadedmetadata = () => {
+                    setupCanvas();
+                    startBtn.disabled = false;
+                    statusDiv.textContent = 'Camera ready. Start detection.';
+                };
+            } catch (error) {
+                statusDiv.textContent = 'Camera error: ' + error.message;
+            }
+        }
+        
+        // Stop camera
+        function stopCamera() {
+            stopDetection();
+            
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+            }
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stopCameraBtn.disabled = true;
+            startBtn.disabled = true;
+            video.style.display = 'none';
+            currentMode = 'none';
+            liveDescription.style.display = 'none';
+            
+            if (imagePreview.style.display === 'none') {
+                noMediaDiv.style.display = 'block';
+            }
+        }
+        
+        // Setup canvas to match media dimensions
+        function setupCanvas() {
+            let mediaElement = currentMode === 'camera' ? video : imagePreview;
+            
+            // Wait for media to be properly loaded
+            if (currentMode === 'camera' && video.readyState < 2) return;
+            if (currentMode === 'image' && (!imagePreview.complete || imagePreview.naturalWidth === 0)) return;
+            
+            // Get the container dimensions
+            const containerRect = videoContainer.getBoundingClientRect();
+            const containerWidth = videoContainer.clientWidth;
+            const containerHeight = videoContainer.clientHeight;
+            
+            // Calculate the actual displayed size of the media element
+            let displayWidth, displayHeight;
+            
+            if (currentMode === 'camera') {
+                displayWidth = video.videoWidth;
+                displayHeight = video.videoHeight;
+                
+                // Scale to fit container while maintaining aspect ratio
+                const aspectRatio = displayWidth / displayHeight;
+                const containerAspectRatio = containerWidth / containerHeight;
+                
+                if (aspectRatio > containerAspectRatio) {
+                    displayWidth = Math.min(containerWidth, displayWidth);
+                    displayHeight = displayWidth / aspectRatio;
+                } else {
+                    displayHeight = Math.min(containerHeight, displayHeight);
+                    displayWidth = displayHeight * aspectRatio;
+                }
+            } else {
+                // For images, use the actual displayed size
+                displayWidth = imagePreview.offsetWidth;
+                displayHeight = imagePreview.offsetHeight;
+            }
+            
+            // Set canvas size to match the displayed media
+            canvas.width = displayWidth;
+            canvas.height = displayHeight;
+            canvas.style.width = displayWidth + 'px';
+            canvas.style.height = displayHeight + 'px';
+            
+            // Position canvas to overlay the media element exactly
+            const mediaRect = mediaElement.getBoundingClientRect();
+            const containerOffsetRect = videoContainer.getBoundingClientRect();
+            
+            canvas.style.left = (mediaRect.left - containerOffsetRect.left) + 'px';
+            canvas.style.top = (mediaRect.top - containerOffsetRect.top) + 'px';
+        }
+        
+        // Handle image upload
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                stopCamera();
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imagePreview.style.display = 'block';
+                    imagePreview.src = event.target.result;
+                    noMediaDiv.style.display = 'none';
+                    currentMode = 'image';
+                    currentAnalysisDiv.style.display = 'block';
+                    liveDescription.style.display = 'none';
+                    
+                    imagePreview.onload = function() {
+                        // Calculate display size while maintaining aspect ratio
+                        const containerWidth = videoContainer.clientWidth;
+                        const containerHeight = 500; // max height
+                        
+                        let width = imagePreview.naturalWidth;
+                        let height = imagePreview.naturalHeight;
+                        
+                        const aspectRatio = width / height;
+                        const containerAspectRatio = containerWidth / containerHeight;
+                        
+                        if (aspectRatio > containerAspectRatio) {
+                            width = Math.min(containerWidth, width);
+                            height = width / aspectRatio;
+                        } else {
+                            height = Math.min(containerHeight, height);
+                            width = height * aspectRatio;
+                        }
+                        
+                        imagePreview.style.width = width + 'px';
+                        imagePreview.style.height = height + 'px';
+                        
+                        // Setup canvas after image is sized
+                        setTimeout(() => {
+                            setupCanvas();
+                            detectBtn.style.display = 'inline-block';
+                            detectBtn.disabled = false;
+                            statusDiv.textContent = 'Image loaded. Analyze image.';
+                        }, 100);
+                    };
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // Start detection
+        function startDetection() {
+            if (currentMode !== 'camera') return;
+            
+            if (detectionInterval) clearInterval(detectionInterval);
+            
+            detectObjects();
+            detectionInterval = setInterval(detectObjects, 1000);
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            statusDiv.textContent = 'Detection running...';
+        }
+        
+        // Detect single image
+        async function detectSingleImage() {
+            if (currentMode !== 'image') return;
+            
+            detectBtn.disabled = true;
+            statusDiv.textContent = 'Analyzing image...';
+            await detectObjects();
+            detectBtn.disabled = false;
+            statusDiv.textContent = 'Analysis complete.';
+        }
+        
+        // Stop detection
+        function stopDetection() {
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+                detectionInterval = null;
+            }
+            
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            statusDiv.textContent = currentMode === 'camera' ? 'Detection stopped.' : 'Analysis complete.';
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Filter predictions based on selected objects
+        function filterPredictions(predictions) {
+            if (selectedObjects.length === 0) return predictions;
+            
+            return predictions.filter(pred => selectedObjects.includes(pred.class));
+        }
+        
+        // Main detection function
+        async function detectObjects() {
+            if (!model) return;
+            
+            try {
+                let predictions;
+                let sourceElement;
+                
+                if (currentMode === 'camera') {
+                    sourceElement = video;
+                    if (video.readyState < 2) return;
+                    predictions = await model.detect(video);
+                } else if (currentMode === 'image') {
+                    sourceElement = imagePreview;
+                    if (!imagePreview.complete || imagePreview.naturalWidth === 0) return;
+                    predictions = await model.detect(imagePreview);
+                } else {
+                    return;
+                }
+
+                // Filter by confidence and selected objects
+                predictions = predictions.filter(pred => pred.score > 0.5);
+                predictions = filterPredictions(predictions);
+                
+                currentPredictions = predictions;
+                drawBoundingBoxes(predictions, sourceElement);
+                updateHistory(predictions);
+                
+                if (currentMode === 'image') {
+                    generateAnalysis(predictions);
+                } else {
+                    generateLiveDescription(predictions);
+                }
+            } catch (error) {
+                console.error('Detection error:', error);
+                statusDiv.textContent = 'Detection error: ' + error.message;
+            }
+        }
+        
+        // Draw bounding boxes with proper scaling
+        function drawBoundingBoxes(predictions, sourceElement) {
+            // Clear previous annotations
+            document.querySelectorAll('.annotation').forEach(el => el.remove());
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (predictions.length === 0) return;
+            
+            // Setup canvas if not already done
+            setupCanvas();
+            
+            // Calculate scaling factors
+            let scaleX = 1, scaleY = 1;
+            let naturalWidth, naturalHeight;
+            let displayWidth, displayHeight;
+            
+            if (currentMode === 'camera') {
+                naturalWidth = video.videoWidth;
+                naturalHeight = video.videoHeight;
+                displayWidth = canvas.width;
+                displayHeight = canvas.height;
+            } else {
+                naturalWidth = imagePreview.naturalWidth;
+                naturalHeight = imagePreview.naturalHeight;
+                displayWidth = imagePreview.offsetWidth;
+                displayHeight = imagePreview.offsetHeight;
+            }
+            
+            scaleX = displayWidth / naturalWidth;
+            scaleY = displayHeight / naturalHeight;
+            
+            predictions.forEach((pred, index) => {
+                // Scale the bounding box coordinates
+                const x = pred.bbox[0] * scaleX;
+                const y = pred.bbox[1] * scaleY;
+                const width = pred.bbox[2] * scaleX;
+                const height = pred.bbox[3] * scaleY;
+                
+                // Skip very small boxes
+                if (width < 10 || height < 10) return;
+                
+                // Get color for this object type
+                const color = objectColors[pred.class] || objectColors['default'];
+                
+                // Draw bounding box
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([]);
+                
+                ctx.beginPath();
+                ctx.rect(x, y, width, height);
+                ctx.stroke();
+                
+                // Draw label background
+                const text = `${pred.class} ${(pred.score * 100).toFixed(0)}%`;
+                ctx.font = '14px Arial';
+                const textWidth = ctx.measureText(text).width;
+                const textHeight = 18;
+                
+                ctx.fillStyle = color;
+                ctx.fillRect(x - 1, y - textHeight - 2, textWidth + 8, textHeight + 4);
+                
+                // Draw label text
+                ctx.fillStyle = 'white';
+                ctx.fillText(text, x + 3, y - 4);
+            });
+        }
+        
+        // Generate analysis description
+        function generateAnalysis(predictions) {
+            if (predictions.length === 0) {
+                analysisResultsDiv.innerHTML = '<p>No objects detected in the image.</p>';
+                return;
+            }
+            
+            // Count objects
+            const objectCounts = {};
+            predictions.forEach(pred => {
+                objectCounts[pred.class] = (objectCounts[pred.class] || 0) + 1;
+            });
+            
+            // Generate description
+            let html = '<p>The image contains:</p>';
+            html += '<ul>';
+            
+            for (const [obj, count] of Object.entries(objectCounts)) {
+                const color = objectColors[obj] || objectColors['default'];
+                html += `<li><span style="color: ${color}; font-weight: bold;">${count} ${obj}${count > 1 ? 's' : ''}</span></li>`;
+            }
+            
+            html += '</ul>';
+            
+            // Add contextual description
+            html += '<p>';
+            
+            if (objectCounts['person'] > 0) {
+                if (objectCounts['person'] === 1) {
+                    html += 'A person is detected. ';
+                } else {
+                    html += `Multiple people (${objectCounts['person']}) are detected. `;
+                }
+            }
+            
+            if (objectCounts['laptop'] > 0) {
+                html += 'Laptop detected - possibly an office or study environment. ';
+            }
+            
+            if (objectCounts['chair'] > 0) {
+                html += 'Chair detected - likely an indoor setting. ';
+            }
+            
+            if (objectCounts['bottle'] > 0) {
+                html += 'Bottle detected - possibly a dining or kitchen area. ';
+            }
+            
+            if (objectCounts['car'] > 0) {
+                html += 'Vehicle detected - outdoor or street environment. ';
+            }
+            
+            if (objectCounts['bicycle'] > 0) {
+                html += 'Bicycle detected - urban or recreational area. ';
+            }
+            
+            html += '</p>';
+            
+            liveDescriptionContent.innerHTML = html;
+        }
+        
+        // Update history
+        function updateHistory(predictions) {
+            if (predictions.length === 0) return;
+            
+            const now = new Date();
+            predictions.forEach(pred => {
+                detectionHistory.unshift({
+                    object: pred.class,
+                    confidence: pred.score,
+                    time: now.toLocaleTimeString()
+                });
+            });
+            
+            if (detectionHistory.length > 100) {
+                detectionHistory = detectionHistory.slice(0, 100);
+            }
+            
+            renderHistory();
+        }
+        
+        // Render history
+        function renderHistory() {
+            if (detectionHistory.length === 0) {
+                historyList.innerHTML = '<div>No detection history yet</div>';
+                return;
+            }
+            
+            let html = '';
+            detectionHistory.forEach(item => {
+                const color = objectColors[item.object] || objectColors['default'];
+                html += `
+                    <div class="history-item">
+                        <span class="history-time">${item.time}</span>
+                        <span class="history-object" style="color: ${color}">${item.object}</span>
+                        <span>(${Math.round(item.confidence * 100)}%)</span>
+                    </div>
+                `;
+            });
+            historyList.innerHTML = html;
+        }
+        
+        // Clear history
+        function clearHistory() {
+            detectionHistory = [];
+            renderHistory();
+        }
+        
+        // Toggle sample descriptions
+        function toggleDescription(id) {
+            const desc = document.getElementById(id);
+            if (desc.style.display === 'block') {
+                desc.style.display = 'none';
+            } else {
+                // Hide all other descriptions first
+                document.querySelectorAll('.sample-description').forEach(el => {
+                    el.style.display = 'none';
+                });
+                desc.style.display = 'block';
+            }
+        }
+        
+        // Toggle object selection
+        function toggleObjectSelection(object) {
+            const index = selectedObjects.indexOf(object);
+            if (index === -1) {
+                selectedObjects.push(object);
+            } else {
+                selectedObjects.splice(index, 1);
+            }
+            
+            // Update button states
+            updateObjectButtons();
+            
+            // If we're in camera mode and detection is running, trigger new detection
+            if (currentMode === 'camera' && detectionInterval) {
+                detectObjects();
+            } else if (currentMode === 'image') {
+                // For images, automatically re-analyze with new filter
+                detectSingleImage();
+            }
+        }
+        
+        // Select all objects
+        function selectAllObjects() {
+            selectedObjects = [];
+            updateObjectButtons();
+            
+            // Re-run detection with updated filter
+            if (currentMode === 'camera' && detectionInterval) {
+                detectObjects();
+            } else if (currentMode === 'image') {
+                detectSingleImage();
+            }
+        }
+        
+        // Update object buttons appearance based on selection
+        function updateObjectButtons() {
+            const buttons = {
+                'person': personBtn,
+                'laptop': laptopBtn,
+                'chair': chairBtn,
+                'bottle': bottleBtn
+            };
+            
+            // Reset all buttons
+            Object.values(buttons).forEach(btn => {
+                btn.style.opacity = '1';
+            });
+            
+            if (selectedObjects.length === 0) {
+                allObjectsBtn.style.opacity = '1';
+            } else {
+                allObjectsBtn.style.opacity = '0.6';
+                
+                // Highlight selected buttons
+                selectedObjects.forEach(obj => {
+                    if (buttons[obj]) {
+                        buttons[obj].style.opacity = '1';
+                    }
+                });
+                
+                // Dim unselected buttons
+                Object.keys(buttons).forEach(obj => {
+                    if (!selectedObjects.includes(obj)) {
+                        buttons[obj].style.opacity = '0.6';
+                    }
+                });
+            }
+        }
+        
+        // Handle window resize to maintain canvas positioning
+        window.addEventListener('resize', function() {
+            if (currentMode !== 'none') {
+                setTimeout(() => {
+                    setupCanvas();
+                    if (currentPredictions.length > 0) {
+                        drawBoundingBoxes(currentPredictions, currentMode === 'camera' ? video : imagePreview);
+                    }
+                }, 100);
+            }
+        });
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            startBtn.addEventListener('click', startDetection);
+            stopBtn.addEventListener('click', stopDetection);
+            detectBtn.addEventListener('click', detectSingleImage);
+            cameraBtn.addEventListener('click', startCamera);
+            stopCameraBtn.addEventListener('click', stopCamera);
+            clearHistoryBtn.addEventListener('click', clearHistory);
+            
+            // Object selection buttons
+            personBtn.addEventListener('click', () => toggleObjectSelection('person'));
+            laptopBtn.addEventListener('click', () => toggleObjectSelection('laptop'));
+            chairBtn.addEventListener('click', () => toggleObjectSelection('chair'));
+            bottleBtn.addEventListener('click', () => toggleObjectSelection('bottle'));
+            allObjectsBtn.addEventListener('click', selectAllObjects);
+            
+            init();
+        });
+    </script>
+</body>
+</html>
+          
